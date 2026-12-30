@@ -1968,3 +1968,67 @@ body:has(#critiqueModal:not([hidden])) div:has(> #toolFree) {
   transform: translateY(16px) !important;
   transition: opacity 0.16s ease, transform 0.16s ease !important;
 }
+
+/* === スマホ（縦画面）レイアウト修正 === */
+/* 1. 評価シート表示中は右上の「図鑑」「JP / EN」ボタンも背後に隠す・モーダルを最前面にする */
+#critiqueModal {
+  z-index: 9000 !important;
+}
+body:has(#critiqueModal:not([hidden])) #btnGrimoire,
+body:has(#critiqueModal:not([hidden])) #btnLang,
+body:has(#critiqueModal:not([hidden])) .top-right-controls,
+body:has(#critiqueModal:not([hidden])) .header-actions {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 768px) {
+  /* 2. 評価シートをスマホ画面内に1画面で収める */
+  #critiqueModal .modal-card,
+  #critiqueModal .critique-card,
+  #critiqueModal .critique-sheet {
+    max-height: 92svh !important;
+    width: 94vw !important;
+    padding: 16px 14px !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+  #critiqueModal img[src*="seal_"],
+  #critiqueModal .seal-img,
+  #critiqueModal .critique-seal {
+    max-width: 110px !important;
+    max-height: 110px !important;
+    margin: 0 auto 8px !important;
+  }
+  #critiqueModal .critique-title {
+    font-size: 1.05rem !important;
+    margin-bottom: 8px !important;
+  }
+  #critiqueModal .stat-row,
+  #critiqueModal .meter-row {
+    margin-bottom: 6px !important;
+  }
+
+  /* 3. 下部木製トレイ：ボタンをコンパクトにして枠内に収める */
+  .dock,
+  .bottom-dock,
+  .tool-dock,
+  .wood-tray {
+    width: 96vw !important;
+    padding: 8px 6px !important;
+    gap: 4px !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+  .dock-btn {
+    padding: 6px 8px !important;
+    font-size: 0.72rem !important;
+    white-space: nowrap !important;
+  }
+  #btnCast.dock-cast {
+    padding: 6px 12px !important;
+    margin-top: 2px !important;
+  }
+}
