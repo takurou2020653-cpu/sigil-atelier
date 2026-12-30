@@ -1952,22 +1952,16 @@ section:has(> .atelier-wood-tray) {
 }
 
 /* === 評価シート表示中は下部ツールバーを非表示 === */
-body:has(#critiqueModal:not(.hidden)) .bottom-bar,
-body:has(#critiqueModal:not(.hidden)) .toolbar,
-body:has(#critiqueModal:not(.hidden)) .tool-tray,
-body:has(#critiqueModal:not(.hidden)) .wood-tray,
-body:has(#critiqueModal.show) .bottom-bar,
-body:has(#critiqueModal.show) .toolbar,
-body:has(#critiqueModal.show) .tool-tray,
-body:has(#critiqueModal.show) .wood-tray,
-body:has(#resultModal:not(.hidden)) .bottom-bar,
-body:has(#resultModal:not(.hidden)) .toolbar,
-body:has(#resultModal:not(.hidden)) .tool-tray,
-body:has(#resultModal:not(.hidden)) .wood-tray,
-body:has(#critiqueSheet:not(.hidden)) .bottom-bar,
-body:has(#critiqueSheet:not(.hidden)) .toolbar,
-body:has(#critiqueSheet:not(.hidden)) .tool-tray,
-body:has(#critiqueSheet:not(.hidden)) .wood-tray {
+body:has(#critiqueModal:not([hidden])) .dock,
+body:has(#critiqueModal:not([hidden])) .bottom-dock,
+body:has(#critiqueModal:not([hidden])) .tool-dock,
+body:has(#critiqueModal:not([hidden])) .bottom-bar,
+body:has(#critiqueModal:not([hidden])) .toolbar,
+body:has(#critiqueModal:not([hidden])) .tool-tray,
+body:has(#critiqueModal:not([hidden])) .wood-tray,
+body:has(#critiqueModal:not([hidden])) footer:has(#btnCast),
+body:has(#critiqueModal:not([hidden])) div:has(> #btnCast),
+body:has(#critiqueModal:not([hidden])) div:has(> #toolFree) {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
