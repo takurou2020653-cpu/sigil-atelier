@@ -4598,3 +4598,78 @@ bodyEl.querySelectorAll(".grimoire-slot").forEach(btn => {
   }
 })();
 /* === COMBO_12_OBSERVER_END === */
+
+/* === CRITIQUE_SCREENSHOT_SHARE_START === */
+(function initCritiqueShare() {
+  const btn = document.getElementById("btnShare");
+  if (!btn) return;
+
+  btn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const modal = document.getElementById("critiqueModal");
+    if (!modal || modal.hidden) return;
+
+    const target =
+      modal.querySelector(".critique-card, .critique-sheet, .modal-card") || modal;
+
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "画像生成中...";
+
+    try {
+      const actions = modal.querySelector(".critique-actions, .modal-actions");
+      if (actions) actions.style.visibility = "hidden";
+
+      const canvas = await html2canvas(target, {
+        backgroundColor: null,
+        scale: Math.min(window.devicePixelRatio || 2, 2),
+        useCORS: true,
+        logging: false,
+      });
+
+      if (actions) actions.style.visibility = "";
+
+      const titleEl = document.getElementById("critiqueTitle");
+      const titleText = titleEl ? titleEl.textContent.trim() : "魔法陣評価";
+      const shareText = `【魔陣アトリエ】${titleText}\n#魔陣アトリエ #SigilAtelier\nhttps://sigil-atelier.pages.dev`;
+
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("PNGの生成に失敗しました");
+
+      const file = new File([blob], "sigil_atelier_result.png", { type: "image/png" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: shareText });
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sigil_atelier_result.png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      if (navigator.clipboard && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        } catch (_) {}
+      }
+
+      const tweetUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+      window.open(tweetUrl, "_blank", "noopener,noreferrer");
+      alert("評価シートの画像を保存しました！\n開いたXの投稿画面で画像を貼り付け（または選択）して投稿してください。");
+    } catch (err) {
+      if (err && err.name !== "AbortError") {
+        console.error(err);
+        alert("画像の生成に失敗しました。もう一度お試しください。");
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = originalText;
+    }
+  }, true);
+})();
+/* === CRITIQUE_SCREENSHOT_SHARE_END === */

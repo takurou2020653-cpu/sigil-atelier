@@ -1952,6 +1952,9 @@ section:has(> .atelier-wood-tray) {
 }
 
 /* === 評価シート表示中は下部ツールバーを非表示 === */
+#critiqueModal {
+  z-index: 9000 !important;
+}
 body:has(#critiqueModal:not([hidden])) .dock,
 body:has(#critiqueModal:not([hidden])) .bottom-dock,
 body:has(#critiqueModal:not([hidden])) .tool-dock,
@@ -1961,7 +1964,11 @@ body:has(#critiqueModal:not([hidden])) .tool-tray,
 body:has(#critiqueModal:not([hidden])) .wood-tray,
 body:has(#critiqueModal:not([hidden])) footer:has(#btnCast),
 body:has(#critiqueModal:not([hidden])) div:has(> #btnCast),
-body:has(#critiqueModal:not([hidden])) div:has(> #toolFree) {
+body:has(#critiqueModal:not([hidden])) div:has(> #toolFree),
+body:has(#critiqueModal:not([hidden])) #btnGrimoire,
+body:has(#critiqueModal:not([hidden])) #btnLang,
+body:has(#critiqueModal:not([hidden])) .top-right-controls,
+body:has(#critiqueModal:not([hidden])) .header-actions {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -1970,21 +1977,7 @@ body:has(#critiqueModal:not([hidden])) div:has(> #toolFree) {
 }
 
 /* === スマホ（縦画面）レイアウト修正 === */
-/* 1. 評価シート表示中は右上の「図鑑」「JP / EN」ボタンも背後に隠す・モーダルを最前面にする */
-#critiqueModal {
-  z-index: 9000 !important;
-}
-body:has(#critiqueModal:not([hidden])) #btnGrimoire,
-body:has(#critiqueModal:not([hidden])) #btnLang,
-body:has(#critiqueModal:not([hidden])) .top-right-controls,
-body:has(#critiqueModal:not([hidden])) .header-actions {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-
 @media (max-width: 768px) {
-  /* 2. 評価シートをスマホ画面内に1画面で収める */
   #critiqueModal .modal-card,
   #critiqueModal .critique-card,
   #critiqueModal .critique-sheet {
@@ -2009,8 +2002,6 @@ body:has(#critiqueModal:not([hidden])) .header-actions {
   #critiqueModal .meter-row {
     margin-bottom: 6px !important;
   }
-
-  /* 3. 下部木製トレイ：ボタンをコンパクトにして枠内に収める */
   .dock,
   .bottom-dock,
   .tool-dock,
