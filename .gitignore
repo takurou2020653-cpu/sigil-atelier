@@ -1,0 +1,5 @@
+*.bak
+_backup/
+.DS_Store
+Thumbs.db
+*.tmp

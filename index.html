@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>魔陣アトリエ — SIGIL ATELIER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Shippori+Mincho:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="atelier">
+    <header class="masthead">
+      <div class="title-block">
+        <span class="title-en">SIGIL ATELIER</span>
+        <h1 class="title-ja">魔陣アトリエ</h1>
+      </div>
+      <div class="rule-legend" id="ruleLegend">
+        <span>○ 結界</span>
+        <span>┴ 火</span>
+        <span>＝ 水</span>
+        <span>≡ 風</span>
+        <span>＋ 光</span>
+      </div>
+      <button id="btnRules" class="tool-link" type="button">術式規約</button>
+    </header>
+
+    <main class="stage">
+      <div class="board-frame" id="parchmentWrap">
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <canvas id="canvas"></canvas>
+        <div class="labels-layer" id="labelsLayer"></div>
+        <div class="watermark" id="hintChip">結界（○）を閉じ、内に四属性を刻め</div>
+      </div>
+    </main>
+
+    <footer class="dock">
+      <div class="tool-group" role="group" aria-label="作図ツール">
+        <button id="toolFree" class="dock-btn tool-btn active" type="button">自由筆</button>
+        <button id="toolLine" class="dock-btn tool-btn" type="button">直線</button>
+        <button id="toolCircle" class="dock-btn tool-btn" type="button">円</button>
+      </div>
+      <span class="dock-sep"></span>
+      <button id="btnUndo" class="dock-btn" type="button">一画戻す</button>
+      <button id="btnClear" class="dock-btn" type="button">白紙に戻す</button>
+      <span class="dock-sep"></span>
+      <button id="btnCast" class="dock-btn dock-cast" type="button">詠唱・発動</button>
+    </footer>
+
+    <!-- 術式規約モーダル -->
+    <div class="modal" id="rulesModal" hidden>
+      <div class="modal-sheet rules-sheet">
+        <div class="sheet-head">
+          <div>
+            <div class="sheet-en">CODEX REGULAE</div>
+            <h2>厳格術式規約</h2>
+          </div>
+          <button id="btnCloseRules" class="close-btn" type="button" aria-label="閉じる">✕</button>
+        </div>
+        <div class="rules-content">
+          <div class="rules-col">
+            <h3>幾何学判定（AI不使用）</h3>
+            <ul>
+              <li><b>直線（共通）：</b>端点距離 ÷ 線長 ≥ 0.94</li>
+              <li><b>結界（○）：</b>閉じギャップ ≤ 10% / 真円度CV ≤ 0.11 / 回転角 ≥ 310°</li>
+              <li><b>火（┴ / ┬）：</b>直交2直線（78°〜102°）・片方の端がもう片方の中央に接地（上下反転・回転可）</li>
+              <li><b>水（＝）：</b>水平15°以内の平行2直線・長さ比 ≥ 0.65</li>
+              <li><b>風（≡）：</b>水平15°以内の平行3直線・長さ比 ≥ 0.60</li>
+              <li><b>光（＋）：</b>直交2直線・互いの中央±18%で交差・長さ比 ≥ 0.65</li>
+              <li><b>即禁忌：</b>未認識の線1画以上／結界なし／はみ出し／重なり</li>
+            </ul>
+          </div>
+          <div class="rules-col">
+            <h3>異端SS（隠しレシピ・未認識0画）</h3>
+            <ul>
+              <li><b>黄金比の偏心円：</b>内円中心が外円から半径30〜60%ズレて内包</li>
+              <li><b>境界跨ぎの術：</b>2個以上の紋章が実際に円を跨ぎ点対称に配置</li>
+              <li><b>逆順封じ込め：</b>最終画が円＋紋章3個以上すべて内包＋高速描画</li>
+              <li><b>傾斜星陣：</b>全紋章の傾きが35°〜55°で揃っている</li>
+              <li><b>過密一点突破：</b>1属性のみ・5個以上・最大最小サイズ差2倍以上</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 講評オーバーレイ -->
+    <div class="modal" id="critiqueModal" hidden>
+      <div class="modal-sheet critique-sheet">
+        <div class="critique-left">
+          <div class="seal-wrap">
+            <img id="sealImg" class="seal-img" src="assets/seal_a.png" alt="評価封蝋" />
+          </div>
+          <div class="snapshot-frame">
+            <img id="snapshotImg" alt="描いた魔法陣のスナップショット" />
+          </div>
+        </div>
+        <div class="critique-right">
+          <div class="sheet-en">VERDICT</div>
+          <div class="critique-title" id="critiqueTitle">評価</div>
+          <div class="stats" id="statsList"></div>
+          <div class="comment-box" id="commentBox"></div>
+          <div class="critique-actions">
+            <button id="btnShare" class="dock-btn" type="button">Xに記録</button>
+            <button id="btnRetry" class="dock-btn dock-cast" type="button">次の試作へ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- デバッグ用ワンボタン作図パネル（4属性×5ランク＋特殊） -->
+    <div class="debug-dock" id="debugDock">
+      <button id="debugToggle" class="debug-toggle" type="button">DBG</button>
+      <div class="debug-menu" id="debugMenu" hidden>
+        <div class="dbg-head">
+          <span>単品演出テスト</span>
+          <label class="dbg-auto"><input type="checkbox" id="dbgAutoCast" checked />即発動</label>
+        </div>
+        <div class="dbg-grid">
+          <span class="dbg-row-label dbg-fire">火</span>
+          <button class="dbg-btn" data-el="fire" data-rank="C" type="button">C</button>
+          <button class="dbg-btn" data-el="fire" data-rank="B" type="button">B</button>
+          <button class="dbg-btn" data-el="fire" data-rank="A" type="button">A</button>
+          <button class="dbg-btn" data-el="fire" data-rank="S" type="button">S</button>
+          <button class="dbg-btn dbg-ss" data-el="fire" data-rank="SS" type="button">SS</button>
+
+          <span class="dbg-row-label dbg-water">水</span>
+          <button class="dbg-btn" data-el="water" data-rank="C" type="button">C</button>
+          <button class="dbg-btn" data-el="water" data-rank="B" type="button">B</button>
+          <button class="dbg-btn" data-el="water" data-rank="A" type="button">A</button>
+          <button class="dbg-btn" data-el="water" data-rank="S" type="button">S</button>
+          <button class="dbg-btn dbg-ss" data-el="water" data-rank="SS" type="button">SS</button>
+
+          <span class="dbg-row-label dbg-wind">風</span>
+          <button class="dbg-btn" data-el="wind" data-rank="C" type="button">C</button>
+          <button class="dbg-btn" data-el="wind" data-rank="B" type="button">B</button>
+          <button class="dbg-btn" data-el="wind" data-rank="A" type="button">A</button>
+          <button class="dbg-btn" data-el="wind" data-rank="S" type="button">S</button>
+          <button class="dbg-btn dbg-ss" data-el="wind" data-rank="SS" type="button">SS</button>
+
+          <span class="dbg-row-label dbg-light">光</span>
+          <button class="dbg-btn" data-el="light" data-rank="C" type="button">C</button>
+          <button class="dbg-btn" data-el="light" data-rank="B" type="button">B</button>
+          <button class="dbg-btn" data-el="light" data-rank="A" type="button">A</button>
+          <button class="dbg-btn" data-el="light" data-rank="S" type="button">S</button>
+          <button class="dbg-btn dbg-ss" data-el="light" data-rank="SS" type="button">SS</button>
+        </div>
+        <div class="dbg-subhead">2属性複合（発動）</div>
+        <div class="dbg-combo-ctrl">
+          <select id="dbgComboRank" class="dbg-select" title="複合ランク">
+            <option value="C">C</option>
+            <option value="B">B</option>
+            <option value="A" selected>A</option>
+            <option value="S">S</option>
+            <option value="SS">SS</option>
+          </select>
+          <select id="dbgComboBias" class="dbg-select" title="属性比率">
+            <option value="even" selected>均等(1:1)</option>
+            <option value="left">左優勢(3:1)</option>
+            <option value="right">右優勢(1:3)</option>
+          </select>
+        </div>
+        <div class="dbg-combo-grid">
+          <button class="dbg-btn dbg-combo" data-preset="COMBO_FW" type="button">炎嵐<br><small>火×風</small></button>
+          <button class="dbg-btn dbg-combo" data-preset="COMBO_FL" type="button">陽炎<br><small>火×光</small></button>
+          <button class="dbg-btn dbg-combo" data-preset="COMBO_WW" type="button">嵐霧<br><small>水×風</small></button>
+          <button class="dbg-btn dbg-combo" data-preset="COMBO_WL" type="button">聖泉<br><small>水×光</small></button>
+        </div>
+        <div class="dbg-subhead">混在・反発（禁忌）</div>
+        <div class="dbg-combo-grid">
+          <button class="dbg-btn dbg-taboo" data-preset="ERR_FWA" type="button">火×水</button>
+          <button class="dbg-btn dbg-taboo" data-preset="ERR_WLI" type="button">風×光</button>
+          <button class="dbg-btn dbg-taboo" data-preset="ERR_3MIX" type="button">3種混在</button>
+          <button class="dbg-btn dbg-taboo" data-preset="ERR_4MIX" type="button">4種混在</button>
+        </div>
+        <div class="dbg-special">
+          <button class="dbg-btn dbg-secret" data-preset="SECRET" type="button">異端SS</button>
+          <button class="dbg-btn dbg-taboo" data-preset="TABOO" type="button">禁忌</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+
