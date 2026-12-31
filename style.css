@@ -2072,3 +2072,74 @@ body:has(#critiqueModal:not([hidden])) .header-actions {
     margin-top: 2px !important;
   }
 }
+
+/* === 評価シート（色紙・羊皮紙）はみ出し修正 === */
+@media (max-width: 768px) {
+  #critiqueModal {
+    padding: 12px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* 羊皮紙カード全体：画面内に収めて内側をスクロール可能にする */
+  #critiqueModal .modal-card,
+  #critiqueModal .critique-card,
+  #critiqueModal .critique-sheet {
+    width: 92vw !important;
+    max-width: 420px !important;
+    max-height: 90svh !important;
+    padding: 20px 24px 18px !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+
+  /* 封蝋（スタンプ）を少し小さく */
+  #critiqueModal img[src*="seal_"],
+  #critiqueModal .seal-img,
+  #critiqueModal .critique-seal {
+    max-width: 78px !important;
+    max-height: 78px !important;
+    margin: 0 auto 4px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 魔法陣プレビュー（ここが縦に広がりすぎていた原因） */
+  #critiqueModal canvas,
+  #critiqueModal .critique-preview,
+  #critiqueModal .sigil-preview,
+  #critiqueModal .preview-wrap {
+    max-height: 200px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    object-fit: contain !important;
+    flex-shrink: 1 !important;
+  }
+
+  /* 判定タイトル・ラベルが左右の飾り枠に被らないようにする */
+  #critiqueModal .critique-verdict,
+  #critiqueModal .critique-title,
+  #critiqueModal .stat-row,
+  #critiqueModal .meter-row,
+  #critiqueModal .critique-comment,
+  #critiqueModal .critique-actions {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  #critiqueModal .critique-title {
+    font-size: 0.98rem !important;
+    line-height: 1.3 !important;
+    margin: 0 0 4px !important;
+  }
+
+  #critiqueModal .stat-row,
+  #critiqueModal .meter-row {
+    margin-bottom: 4px !important;
+    font-size: 0.85rem !important;
+  }
+}
