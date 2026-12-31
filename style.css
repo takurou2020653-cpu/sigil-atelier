@@ -2189,3 +2189,70 @@ body:has(#critiqueModal:not([hidden])) .header-actions {
     font-size: 0.78rem !important;
   }
 }
+/* === スマホでも属性凡例を上部バーに表示 === */
+@media (max-width: 768px) {
+  header,
+  .topbar,
+  .app-header {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 6px 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+    overflow: visible !important;
+  }
+  header .legend,
+  .topbar .legend,
+  .header-legend,
+  .glyph-legend,
+  .attr-legend,
+  .rule-legend,
+  .element-legend,
+  header .hud-legend {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px 10px !important;
+    width: 100% !important;
+    font-size: 0.72rem !important;
+    line-height: 1.3 !important;
+    color: rgba(245, 236, 218, 0.92) !important;
+  }
+}
+
+/* === BTN_SHARE_BLACK_START === */
+#critiqueModal #btnShare,
+#btnShare.dock-btn,
+button#btnShare {
+  background: #141414 !important;
+  background-color: #141414 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid #3a3a3a !important;
+  border-radius: 4px !important;
+  text-shadow: none !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+  opacity: 1 !important;
+}
+
+#critiqueModal #btnShare:hover,
+#btnShare.dock-btn:hover,
+button#btnShare:hover {
+  background: #2a2a2a !important;
+  background-color: #2a2a2a !important;
+}
+
+#critiqueModal #btnShare:active,
+#btnShare.dock-btn:active,
+button#btnShare:active {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  transform: translateY(1px);
+}
+/* === BTN_SHARE_BLACK_END === */
