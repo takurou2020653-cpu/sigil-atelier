@@ -2143,3 +2143,41 @@ body:has(#critiqueModal:not([hidden])) .header-actions {
     font-size: 0.85rem !important;
   }
 }
+
+/* === スマホでも属性凡例を上部バーに表示 === */
+@media (max-width: 768px) {
+  header,
+  .topbar,
+  .app-header {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 6px 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+    overflow: visible !important;
+  }
+
+  header .legend,
+  .topbar .legend,
+  .header-legend,
+  .glyph-legend,
+  .attr-legend,
+  .rule-legend,
+  .element-legend,
+  header .hud-legend,
+  .title-ja {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px 10px !important;
+    width: 100% !important;
+    font-size: 0.72rem !important;
+    line-height: 1.3 !important;
+    color: rgba(245, 236, 218, 0.92) !important;
+  }
+}
