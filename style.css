@@ -2023,3 +2023,52 @@ body:has(#critiqueModal:not([hidden])) .header-actions {
     margin-top: 2px !important;
   }
 }
+
+/* === スマホ文字・表記の視認性改善 === */
+/* 中央ガイド文字（透かし）を見やすくする */
+.canvas-hint,
+.guide-text,
+.placeholder-text,
+[class*="hint"] {
+  color: rgba(74, 46, 22, 0.72) !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 230, 0.85) !important;
+  line-height: 1.5 !important;
+  text-align: center !important;
+  padding: 0 16px !important;
+  word-break: keep-all !important;
+  overflow-wrap: break-word !important;
+}
+
+/* 木製トレイのボタン文字（下線ズレ防止＋縁取りでくっきり表示） */
+.dock-btn,
+.tool-btn {
+  text-decoration: none !important;
+  color: #fff6e5 !important;
+  text-shadow: 0 1px 2px rgba(28, 14, 4, 0.95), 0 0 4px rgba(28, 14, 4, 0.7) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+}
+
+@media (max-width: 768px) {
+  .canvas-hint,
+  .guide-text,
+  .placeholder-text,
+  [class*="hint"] {
+    font-size: 0.85rem !important;
+    max-width: 86vw !important;
+  }
+
+  .dock-btn,
+  .tool-btn {
+    font-size: 0.72rem !important;
+    line-height: 1.2 !important;
+    padding: 5px 7px !important;
+    white-space: nowrap !important;
+  }
+
+  #btnCast.dock-cast {
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    margin-top: 2px !important;
+  }
+}
