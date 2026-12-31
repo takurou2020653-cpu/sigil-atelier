@@ -4622,8 +4622,10 @@ bodyEl.querySelectorAll(".grimoire-slot").forEach(btn => {
       btn.disabled = true;
       btn.textContent = "画像生成中...";
 
-      try {
-        // 元DOM内のcanvasサイズ比率を事前記録
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      // 画像(Blob)を生成する処理
+      const createBlobPromise = (async () => {
         const origCanvases = Array.from(target.querySelectorAll("canvas")).map((c) => ({
           w: c.width || c.clientWidth || 1,
           h: c.height || c.clientHeight || 1,
@@ -4642,17 +4644,14 @@ bodyEl.querySelectorAll(".grimoire-slot").forEach(btn => {
             const clonedTarget =
               clonedModal.querySelector(".critique-card, .critique-sheet, .modal-card") || clonedModal;
 
-            // スクロール枠による見切れを解除して全体を綺麗に撮る
             clonedTarget.style.setProperty("max-height", "none", "important");
             clonedTarget.style.setProperty("height", "auto", "important");
             clonedTarget.style.setProperty("overflow", "visible", "important");
 
-            // ボタン行は撮影画像から除外
             const actions = clonedTarget.querySelector(".critique-actions, .modal-actions") ||
                             clonedDoc.getElementById("btnShare")?.parentElement;
             if (actions) actions.style.setProperty("display", "none", "important");
 
-            // canvasの縦横比を厳密に計算してpx固定（object-fit非対応による潰れ防止）
             const clonedCanvases = Array.from(clonedTarget.querySelectorAll("canvas"));
             const boxMaxW = Math.max(200, (clonedTarget.clientWidth || 340) - 48);
             const boxMaxH = 200;
@@ -4674,7 +4673,6 @@ bodyEl.querySelectorAll(".grimoire-slot").forEach(btn => {
               c.style.setProperty("display", "block", "important");
             });
 
-            // 画像（封蝋・アイコン等）も自然比率に合わせて潰れ防止
             clonedTarget.querySelectorAll("img").forEach((img) => {
               if (!img.naturalWidth || !img.naturalHeight) return;
               const rect = img.getBoundingClientRect();
@@ -4693,20 +4691,39 @@ bodyEl.querySelectorAll(".grimoire-slot").forEach(btn => {
           },
         });
 
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("PNGの生成に失敗しました");
+        return blob;
+      })();
+
+      try {
         const titleEl = document.getElementById("critiqueTitle");
         const titleText = titleEl ? titleEl.textContent.trim() : "魔法陣評価";
         const shareText = `【魔陣アトリエ】${titleText}\n#魔陣アトリエ #SigilAtelier\nhttps://sigil-atelier.pages.dev`;
 
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-        if (!blob) throw new Error("PNGの生成に失敗しました");
-
-        const file = new File([blob], "sigil_atelier_result.png", { type: "image/png" });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], text: shareText });
-          return;
+        // PC：クリック直後のタイミングで Promise を ClipboardItem に渡して確実にコピー
+        let copied = false;
+        let copyPromise = null;
+        if (!isMobile && navigator.clipboard && window.ClipboardItem) {
+          copyPromise = navigator.clipboard
+            .write([new ClipboardItem({ "image/png": createBlobPromise })])
+            .then(() => { copied = true; })
+            .catch(() => { copied = false; });
         }
 
+        const blob = await createBlobPromise;
+        if (copyPromise) await copyPromise;
+
+        // スマホのみ：OS標準の共有シートで画像＋テキストを直接Xへ渡す
+        if (isMobile) {
+          const file = new File([blob], "sigil_atelier_result.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], text: shareText });
+            return;
+          }
+        }
+
+        // PC（および共有API非対応端末）：フォールバックでダウンロードも実行
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -4714,15 +4731,14 @@ bodyEl.querySelectorAll(".grimoire-slot").forEach(btn => {
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
 
-        if (navigator.clipboard && window.ClipboardItem) {
-          try {
-            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-          } catch (_) {}
-        }
-
         const tweetUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
         window.open(tweetUrl, "_blank", "noopener,noreferrer");
-        alert("評価シートの画像を保存しました！\n開いたXの投稿画面で画像を貼り付けて投稿してください。");
+
+        if (copied) {
+          alert("評価シートの画像をクリップボードにコピーしました！（保存も完了）\n開いたXの投稿画面で「Ctrl + V」を押すと画像が貼り付きます。");
+        } else {
+          alert("評価シートの画像をダウンロードフォルダに保存しました！\n開いたXの投稿画面に画像をドラッグ＆ドロップ（または選択）して投稿してください。");
+        }
       } catch (err) {
         if (err && err.name !== "AbortError") {
           console.error(err);
