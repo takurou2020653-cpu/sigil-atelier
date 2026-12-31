@@ -2181,3 +2181,27 @@ body:has(#critiqueModal:not([hidden])) .header-actions {
     color: rgba(245, 236, 218, 0.92) !important;
   }
 }
+
+/* === 「Xに記録」ボタンを黒色で見やすく === */
+#critiqueModal #btnShare,
+#btnShare.dock-btn {
+  background: #141414 !important;
+  color: #ffffff !important;
+  border: 1px solid #3a3a3a !important;
+  border-radius: 4px !important;
+  text-shadow: none !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+  opacity: 1 !important;
+}
+
+#critiqueModal #btnShare:hover,
+#btnShare.dock-btn:hover {
+  background: #2a2a2a !important;
+}
+
+#critiqueModal #btnShare:active,
+#btnShare.dock-btn:active {
+  background: #000000 !important;
+  transform: translateY(1px);
+}
