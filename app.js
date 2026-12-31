@@ -4601,75 +4601,144 @@ bodyEl.querySelectorAll(".grimoire-slot").forEach(btn => {
 
 /* === CRITIQUE_SCREENSHOT_SHARE_START === */
 (function initCritiqueShare() {
-  const btn = document.getElementById("btnShare");
-  if (!btn) return;
+  const setup = () => {
+    const oldBtn = document.getElementById("btnShare");
+    if (!oldBtn) return;
 
-  btn.addEventListener("click", async (e) => {
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    const btn = oldBtn.cloneNode(true);
+    oldBtn.parentNode.replaceChild(btn, oldBtn);
 
-    const modal = document.getElementById("critiqueModal");
-    if (!modal || modal.hidden) return;
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
 
-    const target =
-      modal.querySelector(".critique-card, .critique-sheet, .modal-card") || modal;
+      const modal = document.getElementById("critiqueModal");
+      if (!modal || modal.hidden) return;
 
-    const originalText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "画像生成中...";
+      const target =
+        modal.querySelector(".critique-card, .critique-sheet, .modal-card") || modal;
 
-    try {
-      const actions = modal.querySelector(".critique-actions, .modal-actions");
-      if (actions) actions.style.visibility = "hidden";
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "画像生成中...";
 
-      const canvas = await html2canvas(target, {
-        backgroundColor: null,
-        scale: Math.min(window.devicePixelRatio || 2, 2),
-        useCORS: true,
-        logging: false,
-      });
+      try {
+        // 元DOM内のcanvasサイズ比率を事前記録
+        const origCanvases = Array.from(target.querySelectorAll("canvas")).map((c) => ({
+          w: c.width || c.clientWidth || 1,
+          h: c.height || c.clientHeight || 1,
+        }));
 
-      if (actions) actions.style.visibility = "";
+        const canvas = await html2canvas(target, {
+          backgroundColor: null,
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          onclone: (clonedDoc) => {
+            const clonedModal = clonedDoc.getElementById("critiqueModal");
+            if (!clonedModal) return;
+            const clonedTarget =
+              clonedModal.querySelector(".critique-card, .critique-sheet, .modal-card") || clonedModal;
 
-      const titleEl = document.getElementById("critiqueTitle");
-      const titleText = titleEl ? titleEl.textContent.trim() : "魔法陣評価";
-      const shareText = `【魔陣アトリエ】${titleText}\n#魔陣アトリエ #SigilAtelier\nhttps://sigil-atelier.pages.dev`;
+            // スクロール枠による見切れを解除して全体を綺麗に撮る
+            clonedTarget.style.setProperty("max-height", "none", "important");
+            clonedTarget.style.setProperty("height", "auto", "important");
+            clonedTarget.style.setProperty("overflow", "visible", "important");
 
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (!blob) throw new Error("PNGの生成に失敗しました");
+            // ボタン行は撮影画像から除外
+            const actions = clonedTarget.querySelector(".critique-actions, .modal-actions") ||
+                            clonedDoc.getElementById("btnShare")?.parentElement;
+            if (actions) actions.style.setProperty("display", "none", "important");
 
-      const file = new File([blob], "sigil_atelier_result.png", { type: "image/png" });
+            // canvasの縦横比を厳密に計算してpx固定（object-fit非対応による潰れ防止）
+            const clonedCanvases = Array.from(clonedTarget.querySelectorAll("canvas"));
+            const boxMaxW = Math.max(200, (clonedTarget.clientWidth || 340) - 48);
+            const boxMaxH = 200;
+            clonedCanvases.forEach((c, i) => {
+              const info = origCanvases[i];
+              if (!info || !info.w || !info.h) return;
+              const ratio = info.w / info.h;
+              let w = boxMaxW;
+              let h = w / ratio;
+              if (h > boxMaxH) {
+                h = boxMaxH;
+                w = h * ratio;
+              }
+              c.style.setProperty("width", `${Math.round(w)}px`, "important");
+              c.style.setProperty("height", `${Math.round(h)}px`, "important");
+              c.style.setProperty("max-width", "none", "important");
+              c.style.setProperty("max-height", "none", "important");
+              c.style.setProperty("margin", "0 auto", "important");
+              c.style.setProperty("display", "block", "important");
+            });
 
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text: shareText });
-        return;
+            // 画像（封蝋・アイコン等）も自然比率に合わせて潰れ防止
+            clonedTarget.querySelectorAll("img").forEach((img) => {
+              if (!img.naturalWidth || !img.naturalHeight) return;
+              const rect = img.getBoundingClientRect();
+              const ratio = img.naturalWidth / img.naturalHeight;
+              const maxW = rect.width || img.naturalWidth;
+              const maxH = rect.height || img.naturalHeight;
+              let w = maxW;
+              let h = w / ratio;
+              if (h > maxH) {
+                h = maxH;
+                w = h * ratio;
+              }
+              img.style.setProperty("width", `${Math.round(w)}px`, "important");
+              img.style.setProperty("height", `${Math.round(h)}px`, "important");
+            });
+          },
+        });
+
+        const titleEl = document.getElementById("critiqueTitle");
+        const titleText = titleEl ? titleEl.textContent.trim() : "魔法陣評価";
+        const shareText = `【魔陣アトリエ】${titleText}\n#魔陣アトリエ #SigilAtelier\nhttps://sigil-atelier.pages.dev`;
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("PNGの生成に失敗しました");
+
+        const file = new File([blob], "sigil_atelier_result.png", { type: "image/png" });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], text: shareText });
+          return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "sigil_atelier_result.png";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+        if (navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          } catch (_) {}
+        }
+
+        const tweetUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+        window.open(tweetUrl, "_blank", "noopener,noreferrer");
+        alert("評価シートの画像を保存しました！\n開いたXの投稿画面で画像を貼り付けて投稿してください。");
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          console.error(err);
+          alert("画像の生成に失敗しました。もう一度お試しください。");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
       }
+    });
+  };
 
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "sigil_atelier_result.png";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-
-      if (navigator.clipboard && window.ClipboardItem) {
-        try {
-          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-        } catch (_) {}
-      }
-
-      const tweetUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
-      window.open(tweetUrl, "_blank", "noopener,noreferrer");
-      alert("評価シートの画像を保存しました！\n開いたXの投稿画面で画像を貼り付け（または選択）して投稿してください。");
-    } catch (err) {
-      if (err && err.name !== "AbortError") {
-        console.error(err);
-        alert("画像の生成に失敗しました。もう一度お試しください。");
-      }
-    } finally {
-      btn.disabled = false;
-      btn.textContent = originalText;
-    }
-  }, true);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setup);
+  } else {
+    setup();
+  }
 })();
 /* === CRITIQUE_SCREENSHOT_SHARE_END === */

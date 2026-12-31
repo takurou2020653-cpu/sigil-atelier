@@ -2256,3 +2256,29 @@ button#btnShare:active {
   transform: translateY(1px);
 }
 /* === BTN_SHARE_BLACK_END === */
+
+/* === CRITIQUE_ASPECT_FIX_START === */
+@media (max-width: 768px) {
+  /* 封蝋アイコン：縦横比を保つ */
+  #critiqueModal img[src*="seal"],
+  #critiqueModal .seal-img,
+  #critiqueModal .critique-seal {
+    width: auto !important;
+    height: auto !important;
+    max-width: 60px !important;
+    max-height: 60px !important;
+    object-fit: contain !important;
+  }
+
+  /* 描いた魔法陣（canvas / プレビュー画像）：横引き伸ばしを禁止して比率維持 */
+  #critiqueModal canvas,
+  #critiqueModal img:not([src*="seal"]):not([src*="icon"]):not([src*="stat"]) {
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 160px !important;
+    display: block !important;
+    margin: 0 auto !important;
+  }
+}
+/* === CRITIQUE_ASPECT_FIX_END === */
