@@ -2205,3 +2205,124 @@ body:has(#critiqueModal:not([hidden])) .header-actions {
   background: #000000 !important;
   transform: translateY(1px);
 }
+
+/* === スマホ1画面フィット（評価シート） === */
+@media (max-width: 768px) {
+  #critiqueModal {
+    padding: 8px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+
+  /* 評価シート本体を1画面（94dvh）以内に固定 */
+  #critiqueModal > div,
+  #critiqueModal .modal-card,
+  #critiqueModal .critique-card,
+  #critiqueModal .critique-sheet {
+    width: 94vw !important;
+    max-width: 420px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 94svh !important;
+    max-height: 94dvh !important;
+    padding: 14px 24px 12px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+  }
+
+  /* 封蝋（スタンプ）をコンパクトに */
+  #critiqueModal img[src*="seal_"],
+  #critiqueModal .seal-img,
+  #critiqueModal .critique-seal,
+  #critiqueModal .seal-wrap {
+    width: 64px !important;
+    height: 64px !important;
+    max-width: 64px !important;
+    max-height: 64px !important;
+    margin: 0 auto 2px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 中央の魔法陣プレビュー／余白エリアを大幅に圧縮 */
+  #critiqueModal canvas,
+  #critiqueModal .critique-preview,
+  #critiqueModal .sigil-preview,
+  #critiqueModal .preview-wrap,
+  #critiqueModal .critique-canvas-wrap,
+  #critiqueModal .critique-stage,
+  #critiqueModal .critique-spacer {
+    height: 22svh !important;
+    max-height: 170px !important;
+    min-height: 90px !important;
+    flex: 0 1 auto !important;
+    margin: 0 auto !important;
+    object-fit: contain !important;
+  }
+
+  /* VERDICT・タイトル */
+  #critiqueModal .critique-verdict,
+  #critiqueModal .verdict-label {
+    font-size: 0.68rem !important;
+    margin: 0 !important;
+    line-height: 1.1 !important;
+  }
+  #critiqueModal .critique-title,
+  #critiqueModal #critiqueTitle {
+    font-size: 0.96rem !important;
+    line-height: 1.25 !important;
+    margin: 0 0 4px !important;
+  }
+
+  /* ステータス4行（出力・安定・調和・独創）を詰める */
+  #critiqueModal .critique-stats,
+  #critiqueModal .stats-list,
+  #critiqueModal .meters {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    margin: 2px 0 !important;
+  }
+  #critiqueModal .stat-row,
+  #critiqueModal .meter-row {
+    margin: 0 !important;
+    padding: 1px 0 !important;
+    font-size: 0.8rem !important;
+    line-height: 1.2 !important;
+    min-height: 0 !important;
+  }
+  #critiqueModal .stat-row img,
+  #critiqueModal .meter-row img {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  /* 評価コメント欄 */
+  #critiqueModal .critique-comment,
+  #critiqueModal .critique-note,
+  #critiqueModal .critique-text,
+  #critiqueModal p {
+    font-size: 0.76rem !important;
+    line-height: 1.35 !important;
+    padding: 6px 8px !important;
+    margin: 4px 0 !important;
+  }
+
+  /* 下部ボタン（Xに記録・次の試作へ） */
+  #critiqueModal .critique-actions,
+  #critiqueModal .modal-actions {
+    margin-top: 4px !important;
+    padding-top: 2px !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+  }
+  #critiqueModal .critique-actions button,
+  #critiqueModal .modal-actions button {
+    padding: 6px 12px !important;
+    font-size: 0.8rem !important;
+  }
+}
